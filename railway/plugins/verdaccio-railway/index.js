@@ -144,11 +144,11 @@ module.exports = function railway(_options, { config, logger }) {
     const { used, total } = await usage();
     if (used < STOP_AT && (keeping || used > CLEAN_TO + 0.05)) return;
     if (used >= STOP_AT) keep(storage, false);
-    const freed = used > CLEAN_TO ? await clean((used - CLEAN_TO) * total) : 0;
+    const { freed, inUse } = used > CLEAN_TO ? await clean((used - CLEAN_TO) * total) : { freed: 0 };
     const now = (await usage()).used;
     if (freed) logger.warn({ mb: Math.round(freed / MB), now: percent(now) }, 'railway: the volume was filling up; removed @{mb} MB of cached npmjs packages, now @{now} full');
     if (now < STOP_AT) keep(storage, true);
-    else if (!freed) warnFull(now);
+    else if (!freed && !inUse) warnFull(now);
   }
 
   const percent = (n) => `${Math.round(n * 100)}%`;
@@ -179,10 +179,12 @@ module.exports = function railway(_options, { config, logger }) {
     if (!Array.isArray(index.list)) throw new Error('unreadable package index');
     const mine = new Set(index.list);
     const cached = [];
+    let inUse = false;
     for (const name of await packageNames()) {
       if (mine.has(name)) continue;
       const found = await measure(path.join(storageDir, name));
-      if (found && Date.now() - found.latest > SETTLED) cached.push({ name, ...found });
+      if (!found || Date.now() - found.latest <= SETTLED) inUse = true;
+      else cached.push({ name, ...found });
     }
     cached.sort((a, b) => a.asked - b.asked);
     let freed = 0;
@@ -199,7 +201,7 @@ module.exports = function railway(_options, { config, logger }) {
       await fs.rm(dir, { recursive: true, force: true });
       freed += size;
     }
-    return freed;
+    return { freed, inUse };
   }
 
   async function packageNames() {
