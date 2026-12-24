@@ -181,8 +181,10 @@ module.exports = function railway(_options, { config, logger }) {
     const cached = [];
     let inUse = false;
     for (const name of await packageNames()) {
+      await dropLeftovers(path.join(storageDir, name));
       if (mine.has(name)) continue;
       const found = await measure(path.join(storageDir, name));
+      if (found && !found.asked) continue;
       if (!found || Date.now() - found.latest <= SETTLED) inUse = true;
       else cached.push({ name, ...found });
     }
@@ -202,6 +204,16 @@ module.exports = function railway(_options, { config, logger }) {
       freed += size;
     }
     return { freed, inUse };
+  }
+
+  // Verdaccio writes to a temporary file first and leaves it behind when the volume is full.
+  async function dropLeftovers(dir) {
+    for (const file of await fs.readdir(dir)) {
+      if (!/\.tmp-?\d+$/.test(file)) continue;
+      const full = path.join(dir, file);
+      const s = await fs.stat(full).catch(() => null);
+      if (s && Date.now() - s.mtimeMs > 10 * SETTLED) await fs.rm(full, { force: true });
+    }
   }
 
   async function packageNames() {
@@ -225,7 +237,7 @@ module.exports = function railway(_options, { config, logger }) {
         latest = Math.max(latest, s.mtimeMs);
         if (file === 'package.json') asked = s.mtimeMs;
       }
-      return asked ? { size, latest, asked } : null;
+      return { size, latest, asked };
     } catch {
       return null; // changed while we looked: in use
     }

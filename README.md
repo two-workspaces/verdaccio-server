@@ -54,7 +54,7 @@ Then `npm publish` and `npm install @acme/your-package` go to Verdaccio, and eve
 
 **Reading without an account.** `ANONYMOUS_READ=true` opens all packages, your private ones included. It also turns the server into an npm mirror for anyone who finds it, and you pay for that traffic.
 
-**Storage.** Verdaccio keeps what it fetches from npmjs: installing Create React App, Next.js, Angular CLI and Storybook together left about 0.6 GB. From 85% full, the cache is cleaned down to 70%, and until there is room again npmjs packages are passed on without being kept. A cleaned package is simply fetched again. If your own packages fill the volume, publishing fails until you make the volume larger or unpublish old versions; the logs say so. Private packages are only here: turn on [volume backups](https://docs.railway.com/volumes/backups).
+**Storage.** Verdaccio keeps what it fetches from npmjs: installing Create React App, Next.js, Angular CLI and Storybook together left about 0.6 GB. From 85% full, the cache is cleaned down to 70%, and until there is room again npmjs packages are passed on without being kept. A cleaned package is simply fetched again. If your own packages fill the volume, publishing fails, and so do installs of large npmjs packages, until you make the volume larger or unpublish old versions. What is stored stays intact, and the logs say that the volume is full. Private packages are only here: turn on [volume backups](https://docs.railway.com/volumes/backups).
 
 **Large packages.** npm sends a package as one request that is a third larger than the tarball. The limit is a tenth of the service's memory, between 20 and 100 MB; `MAX_BODY_SIZE=200mb` changes it. Count on about four times that much memory.
 
