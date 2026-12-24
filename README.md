@@ -9,7 +9,7 @@
 - **Closed to strangers.** Out of the box, Verdaccio lets anyone who finds the address read every package, create an account and publish. Here an account is needed to read as well as to publish, nobody can register, and the first account gets a generated password. Each of these is a variable.
 - **Tokens survive a redeploy.** Packages, accounts and the secret behind every npm token are on the volume, and the secret has a second copy there.
 - **The npmjs cache can't fill the volume.** At 85% full, the packages from npmjs that were unused the longest are removed. Your own packages are never touched.
-- **Sized for small plans.** Large npmjs packages are handled a few at a time, depending on the memory of the service, so a big install doesn't get Verdaccio killed.
+- **Sized for small plans.** Large npmjs packages are handled one or a few at a time, depending on the memory of the service, so big installs take longer instead of running out of memory. 1 GB is comfortable; see Memory below for 0.5 GB.
 - **A clear page instead of a crash loop.** If a variable is wrong, the domain says what to fix.
 
 ## Common Use Cases
@@ -54,13 +54,13 @@ Then `npm publish` and `npm install @acme/your-package` go to Verdaccio, and eve
 
 **Reading without an account.** `ANONYMOUS_READ=true` opens all packages, your private ones included. It also turns the server into an npm mirror for anyone who finds it, and you pay for that traffic.
 
-**Storage.** Verdaccio keeps what it fetches from npmjs: installing Create React App, Next.js, Angular CLI and Storybook together left about 0.6 GB. From 85% full, the cache is cleaned down to 70%, and until there is room again npmjs packages are passed on without being kept. A cleaned package is simply fetched again. If your own packages fill the volume, publishing fails, and so do installs of large npmjs packages, until you make the volume larger or unpublish old versions. What is stored stays intact, and the logs say that the volume is full. Private packages are only here: turn on [volume backups](https://docs.railway.com/volumes/backups).
+**Storage.** Verdaccio keeps what it fetches from npmjs: installing Create React App, Next.js, Angular CLI and Storybook together left 0.6 to 1 GB. From 85% full, the cache is cleaned down to 70%, and until there is room again npmjs packages are passed on without being kept. A cleaned package is simply fetched again. If your own packages fill the volume, publishing fails, and so do installs of large npmjs packages, until you make the volume larger or unpublish old versions. What is stored stays intact, and the logs say that the volume is full. Private packages are only here: turn on [volume backups](https://docs.railway.com/volumes/backups).
 
 **Large packages.** npm sends a package as one request that is a third larger than the tarball. The limit is a tenth of the service's memory, between 20 and 100 MB; `MAX_BODY_SIZE=200mb` changes it. Count on about four times that much memory.
 
 **Everything else** in [Verdaccio's config file](https://verdaccio.org/docs/configuration), such as other registries behind it, goes into `EXTRA_CONFIG` as YAML. `LOG_LEVEL=http` logs every request.
 
-**Memory.** Measured on Railway: about 0.2 GB in normal use. With 0.5 GB, three cold installs at once (2,000 packages from npmjs) all finished in three minutes, and in two minutes with 1 GB. Give it 1 GB if several people or CI jobs install through it: a few npmjs packages are so large that 0.5 GB can run short, and then Verdaccio restarts within seconds and npm tries again.
+**Memory.** Measured on Railway: about 0.2 GB in normal use. Three cold installs at once (2,000 packages from npmjs) took two minutes with 1 GB, and three to four minutes with 0.5 GB. At 0.5 GB, Verdaccio ran out of memory in one of three such tests; it was back within seconds and npm carried on, but an install can fail that way. Give it 1 GB if several people or CI jobs install through it.
 
 ## Why Deploy Verdaccio on Railway?
 

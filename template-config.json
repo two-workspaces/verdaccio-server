@@ -11,7 +11,7 @@
         "restartPolicyMaxRetries": 10
       },
       "source": {
-        "image": "ghcr.io/two-workspaces/verdaccio-server:70aed3b"
+        "image": "ghcr.io/two-workspaces/verdaccio-server:8edf0a8"
       },
       "networking": {
         "serviceDomains": {
