@@ -4,7 +4,7 @@
 //   2. search and audit, which send requests on to npmjs, follow the read rule: one anonymous
 //      search asks npmjs for page after page until npmjs refuses this server's address
 //   3. package documents are built a few at a time, because an install asks for hundreds at once
-//      and the big ones take over 100 MB each while they are read and merged
+//      and a big one takes 300 MB while it is read and merged
 //   4. the cache of npmjs packages never fills the volume that holds the private packages
 //   5. a copy of the package index, which also holds the secret behind every token
 const fs = require('node:fs/promises');
@@ -103,7 +103,8 @@ module.exports = function railway(_options, { config, logger }) {
   // ---- 3. Package documents
 
   const memory = Number(process.env.MEMORY_MB) || 1024;
-  const seats = memory < 700 ? 2 : Math.min(32, Math.floor(memory / 200));
+  // Measured: 300 MB while the document of "next" (30 MB of JSON) is fetched, merged and answered.
+  const seats = Math.max(1, Math.min(16, Math.floor(memory / 300)));
   const line = [];
   let seated = 0;
 
