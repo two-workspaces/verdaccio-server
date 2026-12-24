@@ -48,7 +48,7 @@ Then `npm publish` and `npm install @acme/your-package` go to Verdaccio, and eve
 
 **Set `PRIVATE_SCOPES`** to your scopes, for example `@acme`. Without it, Verdaccio also looks for `@acme` packages on npmjs, and somebody else's package of the same name there could end up in your install.
 
-**CI.** Make an account for it with `EXTRA_USERS`, for example `ci:A-LONG-PASSWORD`, run `npm login` with it once, and give CI the `//your-domain/:_authToken=…` line that npm wrote to your `~/.npmrc`. Tokens don't expire. They stop working when the password changes or the account is removed.
+**CI.** Make an account for it with `EXTRA_USERS`, for example `ci:A-LONG-PASSWORD`, run `npm login` with it once, and give CI the `//your-domain/:_authToken=…` line that npm wrote to your `~/.npmrc`. It has to be that token: Verdaccio refuses a name and password in `_auth`. Tokens don't expire. They stop working when the password changes or the account is removed.
 
 **People.** `EXTRA_USERS` holds more accounts as `name:password`, separated by commas. Every account can publish and unpublish; `PUBLISHERS=admin,ci` limits that to the ones you name and leaves the others read-only. With `ALLOW_REGISTRATION=true`, anyone can create an account with `npm adduser`, so set `PUBLISHERS` first.
 
