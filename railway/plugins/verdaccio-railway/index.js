@@ -3,8 +3,10 @@
 //   1. a large request is only read after its sender has signed in, and only as many at once as fit
 //   2. search and audit, which send requests on to npmjs, follow the read rule: one anonymous
 //      search asks npmjs for page after page until npmjs refuses this server's address
-//   3. the cache of npmjs packages never fills the volume that holds the private packages
-//   4. a copy of the package index, which also holds the secret behind every token
+//   3. package documents are built a few at a time, because an install asks for hundreds at once
+//      and the big ones take over 100 MB each while they are read and merged
+//   4. the cache of npmjs packages never fills the volume that holds the private packages
+//   5. a copy of the package index, which also holds the secret behind every token
 const fs = require('node:fs/promises');
 const path = require('node:path');
 
@@ -26,6 +28,7 @@ module.exports = function railway(_options, { config, logger }) {
       app.use(['/-/npm/v1/security', '/-/v1/search'], signedIn);
       app.use('/-/verdaccio/data/search', auth.webUIJWTmiddleware(), signedIn);
     }
+    app.use(oneByOne);
     // With registration closed, a mistyped password ends here too; "registration disabled" alone
     // sends people looking in the wrong place. npm needs the 409 to go on with a normal sign-in.
     const addUser = auth.add_user.bind(auth);
@@ -97,7 +100,32 @@ module.exports = function railway(_options, { config, logger }) {
     while (waiting.length && (reading === 0 || reading + waiting[0].cost <= maxBody)) waiting.shift().start();
   }
 
-  // ---- 3. The volume
+  // ---- 3. Package documents
+
+  const memory = Number(process.env.MEMORY_MB) || 1024;
+  const seats = memory < 700 ? 2 : Math.min(32, Math.floor(memory / 200));
+  const line = [];
+  let seated = 0;
+
+  function oneByOne(req, res, next) {
+    if (req.method !== 'GET' || req.path === '/' || req.path.includes('/-/') || req.path === '/favicon.ico') return next();
+    const enter = () => {
+      seated++;
+      res.once('close', () => {
+        seated--;
+        line.shift()?.();
+      });
+      next();
+    };
+    if (seated < seats) return enter();
+    line.push(enter);
+    res.once('close', () => {
+      const at = line.indexOf(enter);
+      if (at >= 0) line.splice(at, 1);
+    });
+  }
+
+  // ---- 4. The volume
 
   const indexFile = path.join(storageDir, '.verdaccio-db.json');
   let keeping = true;
@@ -196,7 +224,7 @@ module.exports = function railway(_options, { config, logger }) {
     }
   }
 
-  // ---- 4. The index
+  // ---- 5. The index
 
   const copyFile = path.join(path.dirname(storageDir), '.verdaccio-db.backup.json');
   let copied = 0;
