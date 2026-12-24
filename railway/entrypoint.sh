@@ -20,12 +20,12 @@ case "$max" in
 	;;
 esac
 export MEMORY_MB
-# Package documents pass through buffers outside Node's heap, so the heap gets half at most. On a
-# small service it also collects garbage early, and the plugin may ask for that (--expose-gc).
-heap=$((MEMORY_MB / 2))
+# Package documents pass through buffers outside Node's heap, so the heap gets about half: with 0.5 GB,
+# 285 MB got the service killed and 200 MB was too little for the largest documents. A small service
+# also collects garbage early, and the plugin may ask for that (--expose-gc).
+heap=$((MEMORY_MB * 53 / 100))
 [ "$heap" -gt 2048 ] && heap=2048
 flags="--max-old-space-size=$heap"
-[ "$MEMORY_MB" -lt 700 ] && flags="--max-old-space-size=$((MEMORY_MB * 42 / 100))"
 [ "$MEMORY_MB" -lt 1500 ] && flags="$flags --max-semi-space-size=1 --expose-gc"
 
 mkdir -p "$STORAGE/data"

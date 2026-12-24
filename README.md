@@ -60,7 +60,7 @@ Then `npm publish` and `npm install @acme/your-package` go to Verdaccio, and eve
 
 **Everything else** in [Verdaccio's config file](https://verdaccio.org/docs/configuration), such as other registries behind it, goes into `EXTRA_CONFIG` as YAML. `LOG_LEVEL=http` logs every request.
 
-MEMORYPLACEHOLDER
+**Memory.** Measured on Railway: about 0.2 GB in normal use. With 0.5 GB, three cold installs at once (2,000 packages from npmjs) all finished in three minutes, and in two minutes with 1 GB. Give it 1 GB if several people or CI jobs install through it: a few npmjs packages are so large that 0.5 GB can run short, and then Verdaccio restarts within seconds and npm tries again.
 
 ## Why Deploy Verdaccio on Railway?
 
