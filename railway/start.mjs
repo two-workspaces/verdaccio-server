@@ -164,7 +164,7 @@ function buildConfig() {
     packages,
     server: {
       keepAliveTimeout: 60,
-      trustProxy: 1, // Railway's edge, for the sign-in limit below
+      trustProxy: 2, // Railway sends "visitor, edge server"; the sign-in limit below is per visitor
       passwordValidationRegex: `.{${MIN_PASSWORD}}`, // for people who register themselves
     },
     userRateLimit: { windowMs: 15 * 60 * 1000, max: 100 }, // sign-ins and searches per address
