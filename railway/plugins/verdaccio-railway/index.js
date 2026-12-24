@@ -38,7 +38,7 @@ module.exports = function railway(_options, { config, logger }) {
         done(err, user);
       });
     let busy = false;
-    setInterval(async () => {
+    const look = async () => {
       if (busy) return;
       busy = true;
       try {
@@ -48,7 +48,9 @@ module.exports = function railway(_options, { config, logger }) {
         logger.warn({ message: e.message }, 'railway: volume check failed: @{message}');
       }
       busy = false;
-    }, EVERY).unref();
+    };
+    look();
+    setInterval(look, EVERY).unref();
   }
 
   // ---- 1. Large requests
