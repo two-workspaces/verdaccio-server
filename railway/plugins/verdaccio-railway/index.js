@@ -28,6 +28,7 @@ module.exports = function railway(_options, { config, logger }) {
       app.use(['/-/npm/v1/security', '/-/v1/search'], signedIn);
       app.use('/-/verdaccio/data/search', auth.webUIJWTmiddleware(), signedIn);
     }
+    app.use(roomToPublish);
     app.use(oneByOne);
     // With registration closed, a mistyped password ends here too; "registration disabled" alone
     // sends people looking in the wrong place. npm needs the 409 to go on with a normal sign-in.
@@ -138,6 +139,16 @@ module.exports = function railway(_options, { config, logger }) {
   async function usage() {
     const s = await fs.statfs(storageDir);
     return { used: 1 - s.bavail / s.blocks, total: s.blocks * s.bsize };
+  }
+
+  // Verdaccio records a new version before it stores the tarball, so a publish that runs out of
+  // space leaves a version nobody can install or publish again. Better to refuse it.
+  async function roomToPublish(req, res, next) {
+    if (req.method !== 'PUT' || !req.body?._attachments) return next();
+    const s = await fs.statfs(storageDir).catch(() => null);
+    const needed = Number(req.headers['content-length'] || 0) + 5 * MB;
+    if (!s || s.bavail * s.bsize > needed) return next();
+    res.status(507).json({ error: 'the volume of this registry is full: make it larger or unpublish old versions, then publish again' });
   }
 
   async function watchVolume(storage) {
