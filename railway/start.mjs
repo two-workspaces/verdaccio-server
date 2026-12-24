@@ -106,6 +106,17 @@ function size(name, fallback) {
   return fallback;
 }
 
+const HELP = `## Sign in to see the packages
+
+This registry only shows its packages to people with an account. Use **Login** above, or sign in with npm:
+
+\`npm login --registry {{registryUrl}}\`
+
+Signed in and still nothing here? Then nothing has been published yet. In your package's folder, run:
+
+\`npm publish --registry {{registryUrl}}\`
+`;
+
 function buildConfig() {
   const read = flag('ANONYMOUS_READ') ? '$all' : '$authenticated';
   const publishers = list('PUBLISHERS').join(' ') || '$authenticated';
@@ -134,7 +145,12 @@ function buildConfig() {
   const base = {
     storage: DATA,
     plugins: PLUGINS,
-    web: { title: 'Verdaccio' },
+    web: {
+      title: 'Verdaccio',
+      // A visitor who isn't signed in sees an empty list, and upstream's text for that says
+      // nothing is published yet and to run npm adduser.
+      ...(read === '$all' ? {} : { help: HELP }),
+    },
     auth: {
       htpasswd: {
         file: HTPASSWD,
