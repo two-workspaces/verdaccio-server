@@ -4,5 +4,6 @@
   "description": "Private npm registry and caching proxy; only your accounts read or publish",
   "category": "Storage",
   "image": "https://raw.githubusercontent.com/two-workspaces/verdaccio-server/main/icon.svg",
-  "id": "219e517d-a62d-434d-8fe6-e4e3bd9df5b6"
+  "id": "219e517d-a62d-434d-8fe6-e4e3bd9df5b6",
+  "published": true
 }
