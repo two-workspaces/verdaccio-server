@@ -207,8 +207,10 @@ function checkIndex() {
   };
   if (valid(DB)) return;
   if (valid(DB_BACKUP)) {
-    fs.copyFileSync(DB_BACKUP, `${DB}.tmp`);
-    fs.renameSync(`${DB}.tmp`, DB);
+    const db = JSON.parse(fs.readFileSync(DB_BACKUP, 'utf8'));
+    // One name without its files would break the package list on the web page.
+    db.list = db.list.filter((name) => fs.existsSync(path.join(DATA, name, 'package.json')));
+    writeAtomic(DB, JSON.stringify(db));
     log('the package index was missing or damaged; restored it from its copy');
   } else if (fs.existsSync(DB) && fs.statSync(DB).size > 0) {
     let db = {};
