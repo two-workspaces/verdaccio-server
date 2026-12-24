@@ -20,8 +20,13 @@ case "$max" in
 	;;
 esac
 export MEMORY_MB
-heap=$((MEMORY_MB * 60 / 100))
+# Package documents pass through buffers outside Node's heap, so the heap gets half at most. On a
+# small service it also collects garbage early, and the plugin may ask for that (--expose-gc).
+heap=$((MEMORY_MB / 2))
 [ "$heap" -gt 2048 ] && heap=2048
+flags="--max-old-space-size=$heap"
+[ "$MEMORY_MB" -lt 700 ] && flags="--max-old-space-size=$((MEMORY_MB * 42 / 100))"
+[ "$MEMORY_MB" -lt 1500 ] && flags="$flags --max-semi-space-size=1 --expose-gc"
 
 mkdir -p "$STORAGE/data"
 find "$STORAGE" ! -user verdaccio ! -path "$STORAGE/lost+found*" -exec chown -h verdaccio:root {} + || log "could not change the owner of some files on the volume"
@@ -31,7 +36,7 @@ find "$STORAGE" ! -user verdaccio ! -path "$STORAGE/lost+found*" -exec chown -h 
 stopping=
 trap 'stopping=1' TERM INT
 while :; do
-	su-exec verdaccio node --max-old-space-size="$heap" /railway/start.mjs &
+	su-exec verdaccio node $flags /railway/start.mjs &
 	child=$!
 	while :; do
 		wait "$child"

@@ -113,6 +113,8 @@ module.exports = function railway(_options, { config, logger }) {
     const enter = () => {
       seated++;
       res.once('close', () => {
+        // What the last document left behind has to go before a small service reads the next one.
+        if (memory < 1500 && process.memoryUsage.rss() > (memory * MB) / 2.5) global.gc?.();
         seated--;
         line.shift()?.();
       });
