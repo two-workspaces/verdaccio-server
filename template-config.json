@@ -1,0 +1,88 @@
+{
+  "services": {
+    "1bdd1926-c4f5-4b08-9c7b-c399f6e49580": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/verdaccio-server/main/icon.svg",
+      "name": "Verdaccio",
+      "build": {},
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": "/-/ping",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "source": {
+        "image": "ghcr.io/two-workspaces/verdaccio-server:SHA"
+      },
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>:4873": {
+            "port": 4873
+          }
+        },
+        "tcpProxies": {}
+      },
+      "variables": {
+        "ADMIN_USER": {
+          "defaultValue": "admin",
+          "description": "Name of the first account: letters, digits, dots, dashes, underscores.",
+          "isOptional": false
+        },
+        "ADMIN_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Password of the first account (12 to 72 characters). Generated; read it here to sign in. A new value replaces the password and ends its tokens.",
+          "isOptional": false
+        },
+        "ANONYMOUS_READ": {
+          "defaultValue": "false",
+          "description": "false: installing needs an account. true: anyone with the address can read all packages, private ones too, and use this server as their npm mirror at your cost.",
+          "isOptional": false
+        },
+        "ALLOW_REGISTRATION": {
+          "defaultValue": "false",
+          "description": "true lets anyone create an account with npm adduser. New accounts can read everything, and publish unless PUBLISHERS is set.",
+          "isOptional": false
+        },
+        "PORT": {
+          "defaultValue": "4873",
+          "description": "Port Verdaccio listens on; the Railway domain points here. Leave it at 4873.",
+          "isOptional": false
+        },
+        "EXTRA_USERS": {
+          "defaultValue": "",
+          "description": "Optional: more accounts as name:password, separated by commas, for example ci:LONG-PASSWORD,alice:LONG-PASSWORD. Removing one here deletes the account.",
+          "isOptional": true
+        },
+        "PUBLISHERS": {
+          "defaultValue": "",
+          "description": "Optional: the accounts that may publish and unpublish, separated by commas. Empty: every account may.",
+          "isOptional": true
+        },
+        "PRIVATE_SCOPES": {
+          "defaultValue": "",
+          "description": "Optional, recommended: your own npm scopes, for example @acme. They are never looked up on npmjs, so nobody can slip in a package of the same name there.",
+          "isOptional": true
+        },
+        "MAX_BODY_SIZE": {
+          "defaultValue": "",
+          "description": "Optional: largest publish, for example 200mb. The tarball counts a third more than its size. Empty: a tenth of the service's memory, 20 to 100 MB.",
+          "isOptional": true
+        },
+        "VERDACCIO_PUBLIC_URL": {
+          "defaultValue": "",
+          "description": "Optional: a fixed address for tarball links, with https://. Empty: links follow the domain a request came in on, custom domains included.",
+          "isOptional": true
+        },
+        "EXTRA_CONFIG": {
+          "defaultValue": "",
+          "description": "Optional: YAML in the form of Verdaccio's config.yaml, combined with this template's settings.",
+          "isOptional": true
+        }
+      },
+      "volumeMounts": {
+        "483ec554-9214-4f83-a89c-6b78b0b942eb": {
+          "mountPath": "/verdaccio/storage"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "Verdaccio",
+  "short_name": "Verdaccio Server",
+  "description": "Private npm registry and caching proxy; only your accounts read or publish",
+  "category": "Storage",
+  "image": "https://raw.githubusercontent.com/two-workspaces/verdaccio-server/main/icon.svg"
+}
