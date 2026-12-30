@@ -1,6 +1,6 @@
 # Verdaccio from its official image, pinned, with a thin start script for Railway.
 # 7.x is upstream's stable line (6.x only gets security fixes, until June 2027). Bump the tag to upgrade.
-FROM verdaccio/verdaccio:7.2.0
+FROM verdaccio/verdaccio:7.2.1
 
 # Railway mounts volumes owned by root: the entrypoint hands the volume to upstream's own
 # unprivileged user, then runs everything else as that user.
