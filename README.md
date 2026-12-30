@@ -50,6 +50,8 @@ Then `npm publish` and `npm install @acme/your-package` go to Verdaccio, and eve
 
 **CI.** Make an account for it with `EXTRA_USERS`, for example `ci:A-LONG-PASSWORD`, run `npm login` with it once, and give CI the `//your-domain/:_authToken=…` line that npm wrote to your `~/.npmrc`. It has to be that token: Verdaccio refuses a name and password in `_auth`. Tokens don't expire. They stop working when the password changes or the account is removed.
 
+**Upgrading from 7.2.0 or older.** Tokens made before the upgrade keep working, but somebody who got hold of one could [work out the account's password from it](https://github.com/verdaccio/verdaccio/security/advisories/GHSA-xr92-2vqw-7fgj). If a token may have been seen by others, in a CI log or a shared `.npmrc` for example, change that account's password in the service's variables. That stops its old tokens; then run `npm login` again and give CI the new one. Versions before 7.2.1 don't accept the new tokens.
+
 **People.** `EXTRA_USERS` holds more accounts as `name:password`, separated by commas. Every account can publish and unpublish; `PUBLISHERS=admin,ci` limits that to the ones you name and leaves the others read-only. With `ALLOW_REGISTRATION=true`, anyone can create an account with `npm adduser`, so set `PUBLISHERS` first.
 
 **Reading without an account.** `ANONYMOUS_READ=true` opens all packages, your private ones included. It also turns the server into an npm mirror for anyone who finds it, and you pay for that traffic.
